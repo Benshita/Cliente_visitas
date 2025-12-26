@@ -1,81 +1,77 @@
-// ⚠️ IMPORTANTE: Pega aquí tu URL exacta de Render (sin espacios extra al final)
+// ⚠️ TU URL DE RENDER AQUÍ (Sin espacios al final)
 const API_URL = 'https://proyecto-visitas-nghf.onrender.com/api/visitas/';
 
 async function cargarVisitas() {
     const contenedor = document.getElementById('grid-visitas');
     
-    // Feedback visual de carga (para que el usuario sepa que algo pasa)
-    contenedor.innerHTML = '<p style="text-align:center; width:100%;">Cargando datos...</p>';
+    // Indicador de carga
+    contenedor.innerHTML = '<p class="cargando">📡 Conectando con el servidor...</p>';
 
     try {
-        // 1. Pedir datos a la API
         const respuesta = await fetch(API_URL);
         
-        // 2. Verificar si hubo error de conexión (ej: 404, 500)
         if (!respuesta.ok) {
-            throw new Error(`Error de conexión: ${respuesta.status}`);
+            throw new Error(`Error del Servidor: ${respuesta.status}`);
         }
 
-        // 3. Convertir la respuesta a JSON
         const data = await respuesta.json();
 
-        // --- 🛠️ LA CORRECCIÓN MÁGICA ---
-        // Si Django usa paginación, la lista real viene dentro de "data.results".
-        // Si no usa paginación, "data" es la lista directa.
-        // Esta línea elige la correcta automáticamente:
+        // 1. DETECTOR INTELIGENTE DE DATOS
+        // Si viene paginado (Django default), usa .results. Si no, usa data directo.
         const listaVisitas = data.results ? data.results : data;
 
-        // 4. Limpiar el contenedor antes de dibujar
+        // 2. LÓGICA DE ESTADÍSTICAS (El requisito de "Análisis")
+        const total = listaVisitas.length;
+        // Filtramos las que NO tienen fecha de salida (siguen adentro)
+        const activas = listaVisitas.filter(v => v.fecha_salida === null).length;
+        // Calculamos las finalizadas
+        const finalizadas = total - activas;
+
+        // 3. ACTUALIZAR EL DASHBOARD (Números grandes)
+        document.getElementById('total-visitas').innerText = total;
+        document.getElementById('visitas-activas').innerText = activas;
+        document.getElementById('visitas-salida').innerText = finalizadas;
+
+        // 4. LIMPIEZA Y RENDERIZADO DE TARJETAS
         contenedor.innerHTML = '';
 
-        // 5. Verificar si la lista está vacía
         if (listaVisitas.length === 0) {
-            contenedor.innerHTML = '<p style="text-align:center; width:100%;">No hay visitas registradas.</p>';
+            contenedor.innerHTML = '<p class="cargando">No hay visitas registradas hoy.</p>';
             return;
         }
 
-        // 6. Dibujar cada tarjeta
         listaVisitas.forEach(visita => {
-            // Formatear fechas para que se vean bonitas
             const fechaIngreso = new Date(visita.fecha_ingreso).toLocaleString();
-            // Si hay fecha de salida la mostramos, si no, es null
             const fechaSalida = visita.fecha_salida ? new Date(visita.fecha_salida).toLocaleString() : null;
             
-            // Lógica visual: Rojo si ya salió, Verde si sigue ahí
-            // (Si fechaSalida existe -> Finalizado. Si no -> Activo)
             const claseEstado = fechaSalida ? 'finalizado' : 'activo';
             const textoEstado = fechaSalida ? '🔴 Finalizado' : '🟢 En curso';
 
-            // Crear el HTML de la tarjeta
             const tarjetaHTML = `
                 <article class="tarjeta">
-                    <h2>${visita.nombre_visitante}</h2>
-                    <p class="rut">RUT: ${visita.rut}</p>
-                    
-                    <div class="info-estado">
+                    <div class="tarjeta-header">
+                        <h2>${visita.nombre_visitante}</h2>
                         <span class="estado ${claseEstado}">${textoEstado}</span>
                     </div>
-
+                    <p class="rut">🆔 ${visita.rut}</p>
+                    
                     <div class="fechas">
-                        <p class="fecha"><strong>Ingreso:</strong> ${fechaIngreso}</p>
-                        ${fechaSalida ? `<p class="fecha"><strong>Salida:</strong> ${fechaSalida}</p>` : ''}
+                        <p class="fecha"><strong>📥 Entrada:</strong> ${fechaIngreso}</p>
+                        ${fechaSalida ? `<p class="fecha"><strong>📤 Salida:</strong> ${fechaSalida}</p>` : ''}
                     </div>
                 </article>
             `;
-            
-            // Inyectar la tarjeta en el HTML
             contenedor.innerHTML += tarjetaHTML;
         });
 
     } catch (error) {
-        console.error("Hubo un problema:", error);
-        // Mostrar mensaje de error en la pantalla para no quedarse en blanco
-        contenedor.innerHTML = `<p style="color: red; text-align:center; font-weight:bold;">
-            Error al cargar datos. <br> 
-            Revisa la consola (F12) para más detalles.
-        </p>`;
+        console.error(error);
+        contenedor.innerHTML = `<div style="text-align:center; color: #ef4444;">
+            <h3>⚠️ Error de Conexión</h3>
+            <p>No se pudo cargar la data. Revisa que el Backend en Render esté activo.</p>
+        </div>`;
     }
 }
 
-// Iniciar la carga apenas se abra la página
+// Iniciar
 cargarVisitas();

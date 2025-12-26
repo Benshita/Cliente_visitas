@@ -3,19 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cliente API Visitas</title>
+    <title>Dashboard Visitas</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
     <div class="contenedor-principal">
         <header>
-            <h1>📡 Portal de Visitas</h1>
-            <button onclick="cargarVisitas()" class="btn-recargar">🔄 Actualizar Lista</button>
+            <div class="titulo-container">
+                <h1>📊 Dashboard de Control</h1>
+                <p class="subtitulo">Gestión de accesos en tiempo real</p>
+            </div>
+            <button onclick="cargarVisitas()" class="btn-recargar">🔄 Actualizar Datos</button>
         </header>
 
+        <section class="panel-estadisticas">
+            <div class="card-stat total">
+                <h3>Total Registros</h3>
+                <p id="total-visitas">0</p>
+            </div>
+            <div class="card-stat activo">
+                <h3>Personas Adentro</h3>
+                <p id="visitas-activas">0</p>
+            </div>
+            <div class="card-stat finalizado">
+                <h3>Salidas</h3>
+                <p id="visitas-salida">0</p>
+            </div>
+        </section>
+
         <main id="grid-visitas" class="grid-visitas">
-            <p class="cargando">Cargando datos...</p>
+            <p class="cargando">Iniciando sistema...</p>
         </main>
     </div>
 

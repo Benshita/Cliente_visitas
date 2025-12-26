@@ -1,42 +1,45 @@
-// ⚠️ TU URL DE RENDER AQUÍ (Sin espacios al final)
+// ⚠️ REEMPLAZA CON TU URL REAL DE RENDER
 const API_URL = 'https://proyecto-visitas-nghf.onrender.com/api/visitas/';
 
 async function cargarVisitas() {
     const contenedor = document.getElementById('grid-visitas');
     
-    // Indicador de carga
-    contenedor.innerHTML = '<p class="cargando">📡 Conectando con el servidor...</p>';
+    // Mostrar estado de carga animado
+    contenedor.innerHTML = `
+        <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Sincronizando datos con el servidor...</p>
+        </div>
+    `;
 
     try {
         const respuesta = await fetch(API_URL);
         
-        if (!respuesta.ok) {
-            throw new Error(`Error del Servidor: ${respuesta.status}`);
-        }
+        if (!respuesta.ok) throw new Error(`Error API: ${respuesta.status}`);
 
         const data = await respuesta.json();
-
-        // 1. DETECTOR INTELIGENTE DE DATOS
-        // Si viene paginado (Django default), usa .results. Si no, usa data directo.
+        
+        // Detector de paginación inteligente
         const listaVisitas = data.results ? data.results : data;
 
-        // 2. LÓGICA DE ESTADÍSTICAS (El requisito de "Análisis")
+        // --- LÓGICA DE ESTADÍSTICAS ---
         const total = listaVisitas.length;
-        // Filtramos las que NO tienen fecha de salida (siguen adentro)
         const activas = listaVisitas.filter(v => v.fecha_salida === null).length;
-        // Calculamos las finalizadas
         const finalizadas = total - activas;
 
-        // 3. ACTUALIZAR EL DASHBOARD (Números grandes)
-        document.getElementById('total-visitas').innerText = total;
-        document.getElementById('visitas-activas').innerText = activas;
-        document.getElementById('visitas-salida').innerText = finalizadas;
+        // Actualizar el panel de números con animación simple
+        animarNumero('total-visitas', total);
+        animarNumero('visitas-activas', activas);
+        animarNumero('visitas-salida', finalizadas);
 
-        // 4. LIMPIEZA Y RENDERIZADO DE TARJETAS
+        // --- RENDERIZADO DE LA LISTA ---
         contenedor.innerHTML = '';
 
         if (listaVisitas.length === 0) {
-            contenedor.innerHTML = '<p class="cargando">No hay visitas registradas hoy.</p>';
+            contenedor.innerHTML = `
+                <div class="empty-state">
+                    📭 No hay registros de visitas para mostrar hoy.
+                </div>`;
             return;
         }
 
@@ -44,20 +47,30 @@ async function cargarVisitas() {
             const fechaIngreso = new Date(visita.fecha_ingreso).toLocaleString();
             const fechaSalida = visita.fecha_salida ? new Date(visita.fecha_salida).toLocaleString() : null;
             
-            const claseEstado = fechaSalida ? 'finalizado' : 'activo';
-            const textoEstado = fechaSalida ? '🔴 Finalizado' : '🟢 En curso';
+            const claseEstado = fechaSalida ? 'finished' : 'active';
+            const textoEstado = fechaSalida ? 'Finalizado' : 'En curso';
 
+            // NUEVO HTML MÁS LIMPIO PARA LAS TARJETAS
             const tarjetaHTML = `
-                <article class="tarjeta">
-                    <div class="tarjeta-header">
-                        <h2>${visita.nombre_visitante}</h2>
-                        <span class="estado ${claseEstado}">${textoEstado}</span>
+                <article class="visit-card">
+                    <div class="card-header">
+                        <div>
+                            <h2>${visita.nombre_visitante}</h2>
+                            <p class="rut">🆔 ${visita.rut}</p>
+                        </div>
+                        <span class="status-badge ${claseEstado}">${textoEstado}</span>
                     </div>
-                    <p class="rut">🆔 ${visita.rut}</p>
                     
-                    <div class="fechas">
-                        <p class="fecha"><strong>📥 Entrada:</strong> ${fechaIngreso}</p>
-                        ${fechaSalida ? `<p class="fecha"><strong>📤 Salida:</strong> ${fechaSalida}</p>` : ''}
+                    <div class="card-body">
+                        <div class="date-row">
+                            <span class="icon">📥</span>
+                            <span><strong>Entrada:</strong> ${fechaIngreso}</span>
+                        </div>
+                        ${fechaSalida ? `
+                        <div class="date-row">
+                            <span class="icon">📤</span>
+                            <span><strong>Salida:</strong> ${fechaSalida}</span>
+                        </div>` : ''}
                     </div>
                 </article>
             `;
@@ -66,12 +79,22 @@ async function cargarVisitas() {
 
     } catch (error) {
         console.error(error);
-        contenedor.innerHTML = `<div style="text-align:center; color: #ef4444;">
-            <h3>⚠️ Error de Conexión</h3>
-            <p>No se pudo cargar la data. Revisa que el Backend en Render esté activo.</p>
-        </div>`;
+        contenedor.innerHTML = `
+            <div class="error-state">
+                ❌ <strong>Error de Conexión</strong><br>
+                No se pudo comunicar con el servidor. Intenta recargar.
+            </div>`;
+        // Resetear números en caso de error
+        document.getElementById('total-visitas').innerText = '--';
     }
 }
 
-// Iniciar
+// Función auxiliar para un efecto visual al cambiar los números
+function animarNumero(id, valorFinal) {
+    const elemento = document.getElementById(id);
+    elemento.innerText = valorFinal;
+    // Aquí se podría agregar una animación de conteo más compleja si se desea
+}
+
+// Iniciar la aplicación
 cargarVisitas();

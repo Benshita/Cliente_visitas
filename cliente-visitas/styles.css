@@ -1,47 +1,231 @@
-/* --- PEGA ESTO EN TU styles.css PARA LAS ESTADÍSTICAS --- */
-
-.panel-estadisticas {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 20px;
-    margin-bottom: 40px;
+/* --- VARIABLES Y CONFIGURACIÓN BASE --- */
+:root {
+    /* Paleta de Colores Profesional */
+    --primary: #4F46E5;   /* Índigo moderno */
+    --primary-hover: #4338CA;
+    --success: #10B981;   /* Esmeralda */
+    --danger: #EF4444;    /* Rojo suave */
+    --dark-text: #111827; /* Casi negro */
+    --gray-text: #6B7280; /* Gris medio */
+    --bg-app: #F3F4F6;    /* Gris muy claro de fondo */
+    --bg-card: #FFFFFF;   /* Blanco puro */
+    
+    /* Sombras Suaves */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
 
-.card-stat {
-    background: white;
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-    text-align: center;
-    border-bottom: 4px solid #ddd;
-}
-
-.card-stat h3 {
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-app);
+    color: var(--dark-text);
     margin: 0;
-    font-size: 1rem;
-    color: #666;
+    padding: 20px;
+    line-height: 1.5;
+}
+
+.container-dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* --- HEADER --- */
+.main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.header-title h1 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.header-title p {
+    margin: 5px 0 0 0;
+    color: var(--gray-text);
+}
+
+.btn-refresh {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-refresh:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* --- PANEL DE ESTADÍSTICAS (KPIs) --- */
+.stats-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+    margin-bottom: 50px;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: transform 0.2s ease;
+    border-left: 4px solid transparent; /* Borde lateral de color */
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Iconos y colores específicos por tarjeta */
+.stat-icon {
+    font-size: 2rem;
+    background: var(--bg-app);
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.stat-card.total { border-color: var(--primary); }
+.stat-card.total .stat-info p { color: var(--primary); }
+
+.stat-card.active { border-color: var(--success); }
+.stat-card.active .stat-info p { color: var(--success); }
+
+.stat-card.finished { border-color: var(--danger); }
+.stat-card.finished .stat-info p { color: var(--danger); }
+
+.stat-info h3 {
+    margin: 0;
+    font-size: 0.9rem;
     text-transform: uppercase;
     letter-spacing: 1px;
+    color: var(--gray-text);
 }
 
-.card-stat p {
+.stat-info p {
+    margin: 5px 0 0 0;
     font-size: 2.5rem;
-    font-weight: bold;
-    margin: 10px 0 0 0;
-    color: #333;
+    font-weight: 800;
+    line-height: 1;
 }
 
-/* Colores específicos para cada tarjeta */
-.card-stat.total { border-color: #4f46e5; } /* Azul */
-.card-stat.total p { color: #4f46e5; }
+/* --- SECCIÓN DE VISITAS --- */
+.section-title {
+    font-size: 1.25rem;
+    margin-bottom: 25px;
+    color: var(--dark-text);
+}
 
-.card-stat.activo { border-color: #10b981; } /* Verde */
-.card-stat.activo p { color: #10b981; }
+.visits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 25px;
+}
 
-.card-stat.finalizado { border-color: #ef4444; } /* Rojo */
-.card-stat.finalizado p { color: #ef4444; }
+/* --- TARJETA DE VISITA INDIVIDUAL --- */
+.visit-card {
+    background: var(--bg-card);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s ease;
+    border: 1px solid #E5E7EB;
+}
 
-/* Ajustes visuales extra para el título */
-.titulo-container h1 { margin-bottom: 5px; }
-.subtitulo { margin-top: 0; color: #666; }
-.cargando { text-align: center; width: 100%; color: #666; font-style: italic;}
+.visit-card:hover {
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary);
+}
+
+.card-header {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    background: #F9FAFB;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.card-header h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.card-header .rut {
+    margin: 5px 0 0 0;
+    font-size: 0.85rem;
+    color: var(--gray-text);
+    font-family: monospace;
+}
+
+/* Badges de estado */
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.status-badge.active { background-color: #D1FAE5; color: var(--success); }
+.status-badge.finished { background-color: #FEE2E2; color: var(--danger); }
+
+.card-body {
+    padding: 20px;
+}
+
+.date-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    color: var(--gray-text);
+}
+
+.date-row .icon { margin-right: 10px; }
+.date-row strong { color: var(--dark-text); margin-right: 5px; }
+
+/* --- ESTADOS DE CARGA Y ERROR --- */
+.loading-state, .error-state, .empty-state {
+    grid-column: 1 / -1; /* Ocupa todo el ancho */
+    text-align: center;
+    padding: 50px;
+    background: var(--bg-card);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    color: var(--gray-text);
+}
+
+/* Un pequeño spinner animado */
+.spinner {
+    border: 4px solid rgba(0, 0, 0, 0.1);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border-left-color: var(--primary);
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+}
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
